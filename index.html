@@ -141,9 +141,6 @@
                     <select id="filter-source" onchange="applyFilters()" class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
                         <option value="ALL">All Sources (Exhaustive)</option>
                         <option value="LIFULL">LIFULL HOME'S Akiya Bank</option>
-                        <option value="ATHOME">At Home Akiya Bank</option>
-                        <option value="MUNICIPAL">Direct Municipal Akiya Banks</option>
-                        <option value="ZERO_YEN">0-Yen / Free Transfer Portals</option>
                     </select>
                 </div>
 
@@ -647,6 +644,15 @@
         // =========================================================================
         // FILTERING & SORTING ENGINE
         // =========================================================================
+        // Null-safe helpers: the scraper stores null for anything it could not read from a listing.
+        const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const s = v => (v == null ? '' : v);
+        const num = (v, d) => (v == null ? d : v);
+        const titleOf = p => p.title_en || p.title_jp || 'Untitled listing';
+        const fmtArea = v => (v == null ? '—' : Number(v).toLocaleString() + ' m²');
+        const fmtMins = v => (v == null ? '—' : v + ' min');
+        const fmtPrice = v => (v == null ? 'Price not stated' : (v === 0 ? '¥0 (FREE)' : '¥' + v.toLocaleString()));
+
         function applyFilters() {
             const keyword = document.getElementById('filter-keyword').value.toLowerCase().trim();
             const source = document.getElementById('filter-source').value;
@@ -660,31 +666,32 @@
 
             filteredProperties = allProperties.filter(item => {
                 // Source filter
+                if (item.active === false) return false;
                 if (source !== 'ALL' && item.source !== source) return false;
 
                 // Prefecture filter
-                if (prefecture !== 'ALL' && item.prefecture.toLowerCase() !== prefecture.toLowerCase()) return false;
+                if (prefecture !== 'ALL' && s(item.prefecture).toLowerCase() !== prefecture.toLowerCase()) return false;
 
                 // Price filter
                 if (freeOnly && item.price_jpy !== 0) return false;
-                if (!freeOnly && maxPrice < 10000000 && item.price_jpy > maxPrice) return false;
+                if (!freeOnly && maxPrice < 10000000 && (item.price_jpy == null || item.price_jpy > maxPrice)) return false;
 
                 // Land size filter
-                if (item.land_sqm < minLand) return false;
+                if (minLand > 0 && (item.land_sqm == null || item.land_sqm < minLand)) return false;
 
                 // Condition filter
                 if (condition !== 'ALL' && item.condition !== condition) return false;
 
                 // Station distance filter
-                if (maxStationMins < 999 && item.station_walk_mins > maxStationMins) return false;
+                if (maxStationMins < 999 && (item.station_walk_mins == null || item.station_walk_mins > maxStationMins)) return false;
 
                 // Keyword search (searches across both English and Japanese fields)
                 if (keyword) {
                     const searchableBlob = `
-                        ${item.title_en} ${item.title_jp}
-                        ${item.prefecture} ${item.municipality_en} ${item.municipality_jp}
-                        ${item.description_en} ${item.description_jp}
-                        ${item.station_name_en} ${item.station_name_jp}
+                        ${s(item.title_en)} ${s(item.title_jp)}
+                        ${s(item.prefecture)} ${s(item.municipality_en)} ${s(item.municipality_jp)}
+                        ${s(item.description_en)} ${s(item.description_jp)}
+                        ${s(item.station_name_en)} ${s(item.station_name_jp)}
                     `.toLowerCase();
                     if (!searchableBlob.includes(keyword)) return false;
                 }
@@ -695,10 +702,10 @@
             // Sort results
             filteredProperties.sort((a, b) => {
                 switch (sortBy) {
-                    case 'PRICE_ASC': return a.price_jpy - b.price_jpy;
-                    case 'PRICE_DESC': return b.price_jpy - a.price_jpy;
-                    case 'LAND_DESC': return b.land_sqm - a.land_sqm;
-                    case 'STATION_ASC': return a.station_walk_mins - b.station_walk_mins;
+                    case 'PRICE_ASC': return num(a.price_jpy, 1e15) - num(b.price_jpy, 1e15);
+                    case 'PRICE_DESC': return num(b.price_jpy, -1) - num(a.price_jpy, -1);
+                    case 'LAND_DESC': return num(b.land_sqm, -1) - num(a.land_sqm, -1);
+                    case 'STATION_ASC': return num(a.station_walk_mins, 1e6) - num(b.station_walk_mins, 1e6);
                     case 'NEWEST': return new Date(b.scraped_at) - new Date(a.scraped_at);
                     default: return 0;
                 }
@@ -728,7 +735,7 @@
             filteredProperties.forEach(prop => {
                 const formattedPrice = prop.price_jpy === 0 
                     ? '<span class="text-emerald-400 font-extrabold">¥0 (FREE)</span>' 
-                    : `¥${prop.price_jpy.toLocaleString()}`;
+                    : (prop.price_jpy == null ? '<span class="opacity-80">Price not stated</span>' : `¥${prop.price_jpy.toLocaleString()}`);
 
                 const conditionBadgeColors = {
                     'MOVE_IN': 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
@@ -746,7 +753,7 @@
                     <div>
                         <!-- Card Image Header -->
                         <div class="relative h-48 bg-slate-200 dark:bg-slate-800">
-                            <img src="${prop.image_url}" alt="${prop.title_en}" loading="lazy"
+                            <img src="${esc(prop.image_url)}" alt="${esc(titleOf(prop))}" loading="lazy"
                                 onerror="this.src='https://placehold.co/800x500/1e293b/94a3b8?text=Akiya+Property'"
                                 class="w-full h-full object-cover">
                             
@@ -766,28 +773,28 @@
                             <div>
                                 <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
                                     <span class="font-medium text-brand-600 dark:text-brand-400">
-                                        <i class="fa-solid fa-location-dot mr-1"></i>${prop.prefecture} · ${prop.municipality_en}
-                                        <span class="jp-text font-jp text-slate-400 ml-1 ${showJapanese ? '' : 'hidden'}">(${prop.municipality_jp})</span>
+                                        <i class="fa-solid fa-location-dot mr-1"></i>${esc(prop.prefecture)} · ${esc(prop.municipality_en || prop.municipality_jp || '—')}
+                                        <span class="jp-text font-jp text-slate-400 ml-1 ${showJapanese ? '' : 'hidden'}">(${esc(prop.municipality_jp)})</span>
                                     </span>
-                                    <span>${prop.layout}</span>
+                                    <span>${esc(prop.layout)}</span>
                                 </div>
-                                <h3 class="font-bold text-base text-slate-900 dark:text-white line-clamp-1">${prop.title_en}</h3>
-                                <p class="jp-text font-jp text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5 ${showJapanese ? '' : 'hidden'}">${prop.title_jp}</p>
+                                <h3 class="font-bold text-base text-slate-900 dark:text-white line-clamp-1">${esc(titleOf(prop))}</h3>
+                                <p class="jp-text font-jp text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5 ${showJapanese ? '' : 'hidden'}">${esc(prop.title_jp)}</p>
                             </div>
 
                             <!-- Key Metrics Pills -->
                             <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
                                 <div class="bg-slate-50 dark:bg-slate-800/60 p-2 rounded-lg">
                                     <div class="text-[10px] text-slate-400">Land Area</div>
-                                    <div class="font-semibold text-slate-700 dark:text-slate-200">${prop.land_sqm.toLocaleString()} m²</div>
+                                    <div class="font-semibold text-slate-700 dark:text-slate-200">${fmtArea(prop.land_sqm)}</div>
                                 </div>
                                 <div class="bg-slate-50 dark:bg-slate-800/60 p-2 rounded-lg">
                                     <div class="text-[10px] text-slate-400">Building</div>
-                                    <div class="font-semibold text-slate-700 dark:text-slate-200">${prop.building_sqm > 0 ? prop.building_sqm + ' m²' : 'Land Only'}</div>
+                                    <div class="font-semibold text-slate-700 dark:text-slate-200">${prop.building_sqm === 0 ? 'Land Only' : fmtArea(prop.building_sqm)}</div>
                                 </div>
                                 <div class="bg-slate-50 dark:bg-slate-800/60 p-2 rounded-lg">
                                     <div class="text-[10px] text-slate-400">Station</div>
-                                    <div class="font-semibold text-slate-700 dark:text-slate-200">${prop.station_walk_mins} min</div>
+                                    <div class="font-semibold text-slate-700 dark:text-slate-200">${fmtMins(prop.station_walk_mins)}</div>
                                 </div>
                             </div>
                         </div>
@@ -796,7 +803,7 @@
                     <!-- Card Footer -->
                     <div class="px-4 py-3 bg-slate-50/70 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                         <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md ${badgeClass}">
-                            ${prop.condition_label_en}
+                            ${esc(prop.condition_label_en)}
                         </span>
                         <span class="text-xs font-medium text-brand-600 dark:text-brand-400 flex items-center gap-1">
                             Inspect <i class="fa-solid fa-chevron-right text-[10px]"></i>
@@ -818,17 +825,17 @@
             document.getElementById('modal-source-badge').textContent = prop.source_name;
             document.getElementById('modal-id').textContent = `#${prop.id}`;
             document.getElementById('modal-img').src = prop.image_url;
-            document.getElementById('modal-price').textContent = prop.price_jpy === 0 ? '¥0 (Free Transfer)' : `¥${prop.price_jpy.toLocaleString()}`;
+            document.getElementById('modal-price').textContent = prop.price_jpy === 0 ? '¥0 (Free Transfer)' : fmtPrice(prop.price_jpy);
             
-            document.getElementById('modal-title-en').textContent = prop.title_en;
+            document.getElementById('modal-title-en').textContent = titleOf(prop);
             document.getElementById('modal-title-jp').textContent = prop.title_jp;
             
-            document.getElementById('modal-location').textContent = `${prop.prefecture}, ${prop.municipality_en} (${prop.municipality_jp})`;
-            document.getElementById('modal-size').textContent = `${prop.land_sqm} m² / ${prop.building_sqm} m²`;
-            document.getElementById('modal-station').textContent = `${prop.station_name_en} (${prop.station_walk_mins} min)`;
+            document.getElementById('modal-location').textContent = [s(prop.prefecture), s(prop.municipality_en || prop.municipality_jp)].filter(Boolean).join(', ') || '—';
+            document.getElementById('modal-size').textContent = `Land ${fmtArea(prop.land_sqm)} / Building ${prop.building_sqm === 0 ? 'none (land only)' : fmtArea(prop.building_sqm)}`;
+            document.getElementById('modal-station').textContent = prop.station_walk_mins == null ? 'Not stated' : `${s(prop.station_name_en || prop.station_name_jp) || 'Nearest station'} (${prop.station_walk_mins} min walk)`;
             document.getElementById('modal-condition').textContent = prop.condition_label_en;
 
-            document.getElementById('modal-desc-en').textContent = prop.description_en;
+            document.getElementById('modal-desc-en').textContent = prop.description_en || prop.description_jp || '';
             document.getElementById('modal-desc-jp').textContent = prop.description_jp;
             document.getElementById('modal-scraped-date').textContent = prop.scraped_at;
             document.getElementById('modal-external-link').href = prop.listing_url;
@@ -860,7 +867,7 @@
             outputContent.textContent = 'Analyzing Japanese real estate terminology, hidden fees, and renovation clues...';
 
             const systemPrompt = "You are a bilingual Japanese real estate expert specializing in Akiya (abandoned homes) and rural land acquisition for international buyers. Translate the Japanese listing text accurately into natural English, and provide 3 brief bullet points highlighting key takeaways (e.g., hidden costs, subsidies, agricultural land law restrictions like Nochi-ho, or renovation priorities). Keep it concise.";
-            const userQuery = `Property: ${currentModalProperty.title_jp}\nLocation: ${currentModalProperty.prefecture} ${currentModalProperty.municipality_jp}\nPrice: ¥${currentModalProperty.price_jpy}\nJapanese Description: ${currentModalProperty.description_jp}`;
+            const userQuery = `Property: ${currentModalProperty.title_jp}\nLocation: ${currentModalProperty.prefecture} ${currentModalProperty.municipality_jp}\nPrice: ${currentModalProperty.price_jpy == null ? 'not stated' : '¥' + currentModalProperty.price_jpy}\nJapanese Description: ${currentModalProperty.description_jp}`;
 
             try {
                 const apiKey = ""; // Injected automatically in Canvas/runtime environment, or replace with your key
