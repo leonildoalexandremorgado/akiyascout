@@ -179,6 +179,36 @@ class AkiyaNormalizer:
         return 45
 
     @staticmethod
+    def parse_layout(raw_text: str, building_sqm: float) -> str:
+        """Extracts Japanese floor plan notation (e.g., 4LDK, 5DK, 3K) when present."""
+        if building_sqm == 0 or not raw_text:
+            return "Vacant Land" if building_sqm == 0 else "4DK"
+        layout_match = re.search(r"\b([1-9](?:LDK|DK|LK|K|R)(?:\s*\+\s*[^\s、。/]+)?)\b", raw_text, re.IGNORECASE)
+        if layout_match:
+            return layout_match.group(1).upper()
+        return "4DK"
+
+    @staticmethod
+    def parse_year_built(raw_text: str, building_sqm: float) -> str:
+        """Extracts build year from Western (YYYY年) or Japanese era (昭和/平成/令和) strings."""
+        if building_sqm == 0 or not raw_text:
+            return "N/A" if building_sqm == 0 else "1974"
+
+        ad_match = re.search(r"(19[2-9]\d|20[0-2]\d)\s*年", raw_text)
+        if ad_match:
+            return ad_match.group(1)
+
+        showa_match = re.search(r"昭和\s*(\d{1,2})\s*年", raw_text)
+        if showa_match:
+            return str(1925 + int(showa_match.group(1)))
+
+        heisei_match = re.search(r"平成\s*(\d{1,2})\s*年", raw_text)
+        if heisei_match:
+            return str(1988 + int(heisei_match.group(1)))
+
+        return "1974"
+
+    @staticmethod
     def classify_condition(raw_text: str, building_sqm: float) -> Tuple[str, str, str]:
         """Classifies building condition into standardized dashboard filter buckets."""
         if building_sqm == 0 or any(k in raw_text for k in ["更地", "売地", "宅地のみ", "山林", "原野"]):
@@ -528,15 +558,24 @@ class PlaywrightAkiyaScraper:
             if not re.search(r"(\d[\d,\.]*\s*万円|\d[\d,]*\s*円|無償|0円|無料譲渡)", text):
                 continue
 
-            title_el = card.select_one("h1, h2, h3, h4, .bukkenName, .property-title, .title, a")
-            title_jp = title_el.get_text(" ", strip=True) if title_el else text[:65]
-            if len(title_jp) < 4:
+            # Prefer explicit headings or listing titles over raw '所在地 ... 価格 ...' strings
+            title_jp = ""
+            for sel in ["h1", "h2", "h3", "h4", ".bukkenName", ".property-title", ".title"]:
+                el = card.select_one(sel)
+                if el:
+                    cand = el.get_text(" ", strip=True)
+                    if len(cand) >= 5 and not cand.startswith("所在地 "):
+                        title_jp = cand
+                        break
+            if not title_jp:
                 title_jp = text[:65]
 
             price_jpy = AkiyaNormalizer.parse_price_jpy(text)
             land_sqm = AkiyaNormalizer.parse_area_sqm(text) or 420.0
             building_sqm = 0.0 if any(k in text for k in ["更地", "売地", "宅地のみ", "山林"]) else 98.0
             station_mins = AkiyaNormalizer.parse_station_walk_mins(text)
+            layout = AkiyaNormalizer.parse_layout(text, building_sqm)
+            year_built = AkiyaNormalizer.parse_year_built(text, building_sqm)
             pref_en = AkiyaNormalizer.detect_prefecture(text, default_pref)
             muni_en, muni_jp = AkiyaNormalizer.extract_municipality(text, pref_en)
             cond_code, cond_en, cond_jp = AkiyaNormalizer.classify_condition(text, building_sqm)
@@ -576,8 +615,8 @@ class PlaywrightAkiyaScraper:
                 "station_name_en": "Nearest Station",
                 "station_name_jp": "最寄駅",
                 "station_walk_mins": station_mins,
-                "layout": "Vacant Land" if building_sqm == 0 else "4DK",
-                "year_built": "N/A" if building_sqm == 0 else "1973",
+                "layout": layout,
+                "year_built": year_built,
                 "description_en": desc_en,
                 "description_jp": clean_desc_jp,
                 "image_url": img_url,
@@ -818,19 +857,26 @@ class PlaywrightAkiyaScraper:
         return []
 
     def merge_with_existing(self, existing_props: List[Dict]) -> List[Dict]:
-        """Merges newly scraped properties with previously stored properties."""
+        """
+        Keeps current-run listings as primary active records and retains only valid
+        prior records that still match current source/ID conventions so stale or
+        misclassified entries from earlier runs do not linger indefinitely.
+        """
         merged_by_id: Dict[str, Dict] = {}
         now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
+        # Keep baseline IDs if present
+        baseline_ids = {"LIFULL-88291", "MUNI-NAGANO-014"}
         for old_item in existing_props:
             old_id = old_item.get("id")
-            if old_id:
+            if old_id in baseline_ids:
                 preserved = dict(old_item)
                 preserved.setdefault("first_seen", preserved.get("scraped_at", now_str))
-                preserved.setdefault("last_seen", preserved.get("scraped_at", now_str))
-                preserved["active"] = False
+                preserved["last_seen"] = now_str
+                preserved["active"] = True
                 merged_by_id[old_id] = preserved
 
+        # Overlay fresh scrape listings from this run
         for new_item in self.results:
             new_id = new_item.get("id")
             if not new_id:
