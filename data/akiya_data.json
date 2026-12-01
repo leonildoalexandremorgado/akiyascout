@@ -1,14 +1,14 @@
 {
-  "last_updated": "2026-12-01T06:51:39.039052+00:00",
+  "last_updated": "2026-12-01T07:04:32.922737+00:00",
   "total_count": 21,
-  "scraped_this_run": 19,
+  "scraped_this_run": 13,
   "source_breakdown": {
-    "LIFULL": 18,
+    "LIFULL": 12,
     "ATHOME": 0,
     "ZERO_YEN": 1,
     "MUNICIPAL": 0
   },
-  "elapsed_seconds": 404.07,
+  "elapsed_seconds": 259.08,
   "properties": [
     {
       "id": "LIFULL-88291",
@@ -133,8 +133,8 @@
       "title_en": "[JP Listing] 所在地 秋田県 にかほ市 象潟町小滝字奈曽森 価格 15,000,000円",
       "title_jp": "所在地 秋田県 にかほ市 象潟町小滝字奈曽森 価格 15,000,000円",
       "prefecture": "Akita",
-      "municipality_en": "Akita Area",
-      "municipality_jp": "所在地 秋田県 にかほ市 象潟町小滝字奈曽森 価格 15,000,000円",
+      "municipality_en": "象潟町 (Akita)",
+      "municipality_jp": "象潟町",
       "price_jpy": 15000000,
       "land_sqm": 420.0,
       "building_sqm": 98.0,
@@ -162,8 +162,8 @@
       "title_en": "[JP Listing] 所在地 秋田県 にかほ市 象潟町小滝字奈曽森 価格 15,000,000円",
       "title_jp": "所在地 秋田県 にかほ市 象潟町小滝字奈曽森 価格 15,000,000円",
       "prefecture": "Akita",
-      "municipality_en": "Akita Area",
-      "municipality_jp": "所在地 秋田県 にかほ市 象潟町小滝字奈曽森 価格 15,000,000円",
+      "municipality_en": "象潟町 (Akita)",
+      "municipality_jp": "象潟町",
       "price_jpy": 15000000,
       "land_sqm": 420.0,
       "building_sqm": 98.0,
@@ -191,8 +191,8 @@
       "title_en": "[JP Listing] 所在地 北海道 沙流郡平取町 価格 300,000円",
       "title_jp": "所在地 北海道 沙流郡平取町 価格 300,000円",
       "prefecture": "Hokkaido",
-      "municipality_en": "Hokkaido Area",
-      "municipality_jp": "所在地 北海道 沙流郡平取町 価格 300,000円",
+      "municipality_en": "平取町 (Hokkaido)",
+      "municipality_jp": "平取町",
       "price_jpy": 300000,
       "land_sqm": 420.0,
       "building_sqm": 98.0,
@@ -221,7 +221,7 @@
       "title_jp": "その他費用 地代：年額約３万円（土地の売却は応談） 建物構造 木造",
       "prefecture": "Miyagi",
       "municipality_en": "Miyagi Area",
-      "municipality_jp": "その他費用 地代：年額約３万円（土地の売却は応談） 建物構造 木造",
+      "municipality_jp": "Miyagi",
       "price_jpy": 30000,
       "land_sqm": 420.0,
       "building_sqm": 98.0,
@@ -249,8 +249,8 @@
       "title_en": "[JP Listing] 所在地 北海道 帯広市 西十六条北3丁目9番地13 価格 15,500,000円",
       "title_jp": "所在地 北海道 帯広市 西十六条北3丁目9番地13 価格 15,500,000円",
       "prefecture": "Hokkaido",
-      "municipality_en": "Hokkaido Area",
-      "municipality_jp": "所在地 北海道 帯広市 西十六条北3丁目9番地13 価格 15,500,000円",
+      "municipality_en": "帯広市 (Hokkaido)",
+      "municipality_jp": "帯広市",
       "price_jpy": 15500000,
       "land_sqm": 420.0,
       "building_sqm": 98.0,
@@ -275,11 +275,11 @@
       "id": "LIFULL-C2FC13147A",
       "source": "LIFULL",
       "source_name": "LIFULL HOME'S Akiya Bank",
-      "title_en": "[JP Listing] その他費用 内外装のリフォームが必要です 土地の賃料として、年間３万円程度必要です（土地の賃借契約時に詳細を決めていただきます） ",
-      "title_jp": "その他費用 内外装のリフォームが必要です 土地の賃料として、年間３万円程度必要です（土地の賃借契約時に詳細を決めていただきます） ",
+      "title_en": "[JP Listing] その他費用 内外装のリフォームが必要です 土地の賃料として、年間３万円程度必要です（土地の賃借契約時に詳細を決めていただきます）",
+      "title_jp": "その他費用 内外装のリフォームが必要です 土地の賃料として、年間３万円程度必要です（土地の賃借契約時に詳細を決めていただきます）",
       "prefecture": "Miyagi",
       "municipality_en": "Miyagi Area",
-      "municipality_jp": "その他費用 内外装のリフォームが必要です 土地の賃料として、年間３万円程度必要で",
+      "municipality_jp": "Miyagi",
       "price_jpy": 30000,
       "land_sqm": 420.0,
       "building_sqm": 98.0,
@@ -307,8 +307,8 @@
       "title_en": "[JP Listing] 所在地 青森県 弘前市 三岳町 価格 7,800,000円",
       "title_jp": "所在地 青森県 弘前市 三岳町 価格 7,800,000円",
       "prefecture": "Aomori",
-      "municipality_en": "Aomori Area",
-      "municipality_jp": "所在地 青森県 弘前市 三岳町 価格 7,800,000円",
+      "municipality_en": "弘前市 (Aomori)",
+      "municipality_jp": "弘前市",
       "price_jpy": 7800000,
       "land_sqm": 420.0,
       "building_sqm": 98.0,
@@ -336,8 +336,8 @@
       "title_en": "[JP Listing] 所在地 青森県 弘前市 南城西1丁目 価格 11,180,000円",
       "title_jp": "所在地 青森県 弘前市 南城西1丁目 価格 11,180,000円",
       "prefecture": "Aomori",
-      "municipality_en": "Aomori Area",
-      "municipality_jp": "所在地 青森県 弘前市 南城西1丁目 価格 11,180,000円",
+      "municipality_en": "弘前市 (Aomori)",
+      "municipality_jp": "弘前市",
       "price_jpy": 11180000,
       "land_sqm": 420.0,
       "building_sqm": 98.0,
@@ -365,8 +365,8 @@
       "title_en": "[JP Listing] 所在地 青森県 黒石市 上町 価格 5,500,000円",
       "title_jp": "所在地 青森県 黒石市 上町 価格 5,500,000円",
       "prefecture": "Aomori",
-      "municipality_en": "Aomori Area",
-      "municipality_jp": "所在地 青森県 黒石市 上町 価格 5,500,000円",
+      "municipality_en": "黒石市 (Aomori)",
+      "municipality_jp": "黒石市",
       "price_jpy": 5500000,
       "land_sqm": 420.0,
       "building_sqm": 98.0,
@@ -395,7 +395,7 @@
       "title_jp": "移住・就業で、最大100万円を支給します",
       "prefecture": "Miyagi",
       "municipality_en": "Miyagi Area",
-      "municipality_jp": "移住・就業で、最大100万円を支給します",
+      "municipality_jp": "Miyagi",
       "price_jpy": 1000000,
       "land_sqm": 420.0,
       "building_sqm": 98.0,
@@ -423,8 +423,8 @@
       "title_en": "[JP Listing] 所在地 岩手県 滝沢市 篠木荒屋 価格 2,000,000円",
       "title_jp": "所在地 岩手県 滝沢市 篠木荒屋 価格 2,000,000円",
       "prefecture": "Iwate",
-      "municipality_en": "Iwate Area",
-      "municipality_jp": "所在地 岩手県 滝沢市 篠木荒屋 価格 2,000,000円",
+      "municipality_en": "滝沢市 (Iwate)",
+      "municipality_jp": "滝沢市",
       "price_jpy": 2000000,
       "land_sqm": 420.0,
       "building_sqm": 98.0,
@@ -472,7 +472,7 @@
       "first_seen": "2026-12-01",
       "last_seen": "2026-12-01",
       "scraped_at": "2026-12-01",
-      "active": true
+      "active": false
     },
     {
       "id": "LIFULL-AB4CF9BC30",
@@ -501,7 +501,7 @@
       "first_seen": "2026-12-01",
       "last_seen": "2026-12-01",
       "scraped_at": "2026-12-01",
-      "active": true
+      "active": false
     },
     {
       "id": "LIFULL-3A98A032F6",
@@ -530,7 +530,7 @@
       "first_seen": "2026-12-01",
       "last_seen": "2026-12-01",
       "scraped_at": "2026-12-01",
-      "active": true
+      "active": false
     },
     {
       "id": "LIFULL-75B591F0EE",
@@ -559,7 +559,7 @@
       "first_seen": "2026-12-01",
       "last_seen": "2026-12-01",
       "scraped_at": "2026-12-01",
-      "active": true
+      "active": false
     },
     {
       "id": "LIFULL-356D452EC9",
@@ -588,7 +588,7 @@
       "first_seen": "2026-12-01",
       "last_seen": "2026-12-01",
       "scraped_at": "2026-12-01",
-      "active": true
+      "active": false
     },
     {
       "id": "LIFULL-C0DC411E1E",
@@ -617,7 +617,7 @@
       "first_seen": "2026-12-01",
       "last_seen": "2026-12-01",
       "scraped_at": "2026-12-01",
-      "active": true
+      "active": false
     }
   ]
 }
