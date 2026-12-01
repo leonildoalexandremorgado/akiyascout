@@ -32,6 +32,7 @@ jobs:
           # Optional: Add GEMINI_API_KEY in Repo Settings -> Secrets -> Actions for automated translation
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
+          python -m py_compile scraper.py
           python scraper.py
 
       - name: Commit and Push Updated JSON Database
