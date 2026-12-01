@@ -1,0 +1,76 @@
+name: Daily Akiya Sync
+
+on:
+  schedule:
+    # Runs daily at 00:00 JST (15:00 UTC). The scraper itself skips the crawl when the upstream
+    # data has not changed, so most days this finishes in seconds.
+    - cron: '0 15 * * *'
+  workflow_dispatch:
+    inputs:
+      force_pass:
+        description: 'Force a fresh full pass even if upstream looks unchanged'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: akiya-scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape-and-commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests beautifulsoup4
+
+      - name: Run scraper
+        env:
+          # Optional: add GEMINI_API_KEY under Settings -> Secrets and variables -> Actions
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FORCE_PASS: ${{ github.event.inputs.force_pass == 'true' && '1' || '' }}
+          # Stop after ~23 minutes; the crawl resumes where it stopped (data/crawl_state.json).
+          TIME_BUDGET_SEC: '1380'
+          MAX_REQUESTS_PER_RUN: '600'
+          MIN_DAYS_BETWEEN_PASSES: '6'
+          GEMINI_MAX_PER_RUN: '60'
+        run: |
+          python -m py_compile scraper.py
+          python scraper.py
+
+      # Saved even when the scrape fails: sample pages, collection status, parse_report.json
+      - name: Upload debug samples
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scrape-debug
+          path: debug/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Commit and push updated data
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add data/akiya_data.json data/crawl_state.json
+          if git diff --staged --quiet; then
+            echo "No data changes to commit."
+          else
+            git commit -m "chore(data): akiya database sync [skip ci]"
+            git pull --rebase --autostash
+            git push
+          fi
